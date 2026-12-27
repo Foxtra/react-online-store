@@ -1,36 +1,49 @@
-import { useEffect } from 'react';
-import { fetchTopSalesThunk } from '../store/topSalesSlice';
-import { useAppDispatch, useAppSelector } from '../store/hooks';
+import type { ReactNode } from 'react';
+import { useGetTopSalesQuery } from '../store/shopApi';
+import { getErrorMessage } from '../utils/errors';
 import { ErrorAlert } from './ErrorAlert';
 import { Preloader } from './Preloader';
 import { ProductCard } from './ProductCard';
 
+function TopSalesLayout({ children }: { children: ReactNode }) {
+  return (
+    <section className="top-sales">
+      <h2 className="text-center">Хиты продаж!</h2>
+      {children}
+    </section>
+  );
+}
+
 export function TopSales() {
-  const dispatch = useAppDispatch();
-  const { items, loading, error } = useAppSelector((state) => state.topSales);
+  const { data: items, isFetching, error, refetch } = useGetTopSalesQuery();
 
-  useEffect(() => {
-    dispatch(fetchTopSalesThunk());
-  }, [dispatch]);
+  if (isFetching) {
+    return (
+      <TopSalesLayout>
+        <Preloader />
+      </TopSalesLayout>
+    );
+  }
 
-  if (!loading && !error && items.length === 0) {
+  if (error) {
+    return (
+      <TopSalesLayout>
+        <ErrorAlert message={getErrorMessage(error)} onRetry={refetch} />
+      </TopSalesLayout>
+    );
+  }
+
+  if (!items || items.length === 0) {
     return null;
   }
 
   return (
-    <section className="top-sales">
-      <h2 className="text-center">Хиты продаж!</h2>
-      {loading ? <Preloader /> : null}
-      {!loading && error ? (
-        <ErrorAlert message={error} onRetry={() => dispatch(fetchTopSalesThunk())} />
-      ) : null}
-      {!loading && !error ? (
-        <div className="row">
-          {items.map((item) => (
-            <ProductCard key={item.id} item={item} />
-          ))}
-        </div>
-      ) : null}
-    </section>
+    <TopSalesLayout>
+      <div className="row">
+        {items.map((item) => (
+          <ProductCard key={item.id} item={item} />
+        ))}
+      </div>
+    </TopSalesLayout>
   );
 }

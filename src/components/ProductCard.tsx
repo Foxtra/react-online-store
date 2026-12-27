@@ -4,19 +4,18 @@ import { formatPrice } from '../utils/format';
 
 interface ProductCardProps {
   item: CatalogItem;
-  catalogCard?: boolean;
 }
 
-export function ProductCard({ item, catalogCard = false }: ProductCardProps) {
+export function ProductCard({ item }: ProductCardProps) {
   const image = item.images[0] || '';
 
   return (
-    <div className="col-4">
-      <div className={catalogCard ? 'card catalog-item-card' : 'card'}>
-        <img src={image} className="card-img-top img-fluid" alt={item.title} />
-        <div className="card-body">
-          <p className="card-text">{item.title}</p>
-          <p className="card-text">{formatPrice(item.price)}</p>
+    <div className="col-4 product-card-col">
+      <div className="card product-card">
+        <img src={image} className="card-img-top product-card-img" alt={item.title} />
+        <div className="card-body product-card-body">
+          <p className="card-text product-card-title">{item.title}</p>
+          <p className="card-text product-card-price">{formatPrice(item.price)}</p>
           <Link to={`/catalog/${item.id}.html`} className="btn btn-outline-primary">
             Заказать
           </Link>

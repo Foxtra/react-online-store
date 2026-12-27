@@ -177,10 +177,6 @@ section {
   margin-bottom: 2em;
 }
 
-.catalog-item-card {
-  margin-bottom: 1em;
-}
-
 .catalog-item-size {
   display: inline-block;
   padding: 0 10px;
@@ -306,10 +302,42 @@ h2, .h2 {
   border-color: #727e86;
 }
 
-.card-img-top {
+/* Карточки в ряду одной высоты: колонка растягивается, карточка заполняет её */
+.product-card-col {
+  display: flex;
+  margin-bottom: 1em;
+}
+
+.product-card {
+  width: 100%;
+}
+
+.product-card-img {
+  flex: none;
   height: 220px;
+  padding: 10px;
   object-fit: contain;
   background: #fff;
+}
+
+.product-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Место под две строки названия, чтобы ряды не отличались по высоте */
+.product-card-title {
+  min-height: 3em;
+}
+
+.product-card-price {
+  margin-top: auto;
+}
+
+.order-card {
+  max-width: 30rem;
+  margin: 0 auto;
 }
 
 .catalog-item .col-5 img {
