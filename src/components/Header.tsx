@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { selectCartCount } from '../store/cartSelectors';
 import { useAppSelector } from '../store/hooks';
 
 export function Header() {
   const navigate = useNavigate();
-  const cartCount = useAppSelector((state) => state.cart.items.length);
+  const cartCount = useAppSelector(selectCartCount);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);

@@ -1,19 +1,10 @@
-import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CatalogSection } from '../components/CatalogSection';
-import { fetchCatalogItemsThunk, fetchCategoriesThunk, resetCatalogFilters } from '../store/catalogSlice';
-import { useAppDispatch } from '../store/hooks';
+import { CatalogSection } from '../components/catalog/CatalogSection';
 
 export function CatalogPage() {
-  const dispatch = useAppDispatch();
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q') ?? '';
 
-  useEffect(() => {
-    dispatch(resetCatalogFilters(query));
-    dispatch(fetchCategoriesThunk());
-    dispatch(fetchCatalogItemsThunk());
-  }, [dispatch, query]);
-
-  return <CatalogSection key={query} showSearch initialQuery={query} />;
+  // key сбрасывает выбранную категорию и поле поиска при новом запросе.
+  return <CatalogSection key={query} showSearch query={query} />;
 }

@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { CartItem, PriceChange } from '../types';
 import { loadCart } from '../utils/storage';
+import { shopApi } from './shopApi';
 
 interface CartState {
   items: CartItem[];
@@ -32,20 +33,33 @@ const cartSlice = createSlice({
         (item) => !(item.id === action.payload.id && item.size === action.payload.size),
       );
     },
-    clearCart(state) {
+    applyPriceChanges(
+      state,
+      action: PayloadAction<ReadonlyArray<Pick<PriceChange, 'id' | 'newPrice'>>>,
+    ) {
+      const priceById = new Map<number, number>();
+
+      for (const { id, newPrice } of action.payload) {
+        if (Number.isFinite(newPrice) && newPrice >= 0) {
+          priceById.set(id, newPrice);
+        }
+      }
+
+      for (const item of state.items) {
+        const newPrice = priceById.get(item.id);
+
+        if (newPrice !== undefined) {
+          item.price = newPrice;
+        }
+      }
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(shopApi.endpoints.submitOrder.matchFulfilled, (state) => {
       state.items = [];
-    },
-    applyPriceChanges(state, action: PayloadAction<PriceChange[]>) {
-      action.payload.forEach((change) => {
-        state.items.forEach((item) => {
-          if (item.id === change.id) {
-            item.price = change.newPrice;
-          }
-        });
-      });
-    },
+    });
   },
 });
 
-export const { addItem, removeItem, clearCart, applyPriceChanges } = cartSlice.actions;
+export const { addItem, removeItem, applyPriceChanges } = cartSlice.actions;
 export default cartSlice.reducer;
